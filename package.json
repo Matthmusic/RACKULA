@@ -59,6 +59,8 @@
       "icon": "racula.ico"
     },
     "nsis": {
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/installerSidebar.bmp",
       "oneClick": true,
       "perMachine": false,
       "allowElevation": true,
