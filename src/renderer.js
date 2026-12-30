@@ -1,30 +1,4 @@
 const api = window.racula
-const EMBEDDED_LAYOUT_FIX_CSS = `
-html,
-body {
-  width: 100% !important;
-  min-width: 100% !important;
-  min-height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-body {
-  max-width: none !important;
-}
-
-body > #root,
-body > #app,
-body > #__next,
-body > main:first-child,
-body > div:first-child {
-  width: 100% !important;
-  max-width: none !important;
-  min-height: 100vh !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-`
 
 const state = {
   config: {
@@ -337,17 +311,6 @@ function wireEvents() {
     // Ne touche pas a l'etat du reseau : seul le processus principal le connait
     if (!state.hasLoadedSuccessfully) {
       updateFallback()
-    }
-  })
-
-  elements.webview.addEventListener('dom-ready', () => {
-    const currentUrl = typeof elements.webview.getURL === 'function' ? elements.webview.getURL() : ''
-    if (!currentUrl || currentUrl === 'about:blank') {
-      return
-    }
-
-    if (typeof elements.webview.insertCSS === 'function') {
-      elements.webview.insertCSS(EMBEDDED_LAYOUT_FIX_CSS).catch(() => {})
     }
   })
 
