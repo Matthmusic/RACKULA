@@ -1,15 +1,15 @@
 {
   "name": "racula",
-  "productName": "Racula",
-  "version": "0.1.1",
-  "description": "Wrapper Electron dedie pour une page web locale avec barre de titre custom et statut de connexion.",
+  "productName": "Prometheus",
+  "version": "0.2.0-beta.1",
+  "description": "Prometheus : baies informatiques, armoires et tableaux electriques.",
   "author": "Matthmusic",
   "private": true,
   "type": "commonjs",
   "main": "electron/main.cjs",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Matthmusic/Racula.git"
+    "url": "https://github.com/Matthmusic/RACKULA.git"
   },
   "scripts": {
     "dev": "npm run electron:dev",
@@ -28,9 +28,9 @@
   },
   "build": {
     "appId": "com.matthmusic.racula",
-    "productName": "Racula",
+    "productName": "Prometheus",
     "publish": [{ "provider": "github", "owner": "Matthmusic", "repo": "RACKULA" }],
-    "icon": "racula.ico",
+    "icon": "prometheus.ico",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -56,7 +56,7 @@
           ]
         }
       ],
-      "icon": "racula.ico"
+      "icon": "prometheus.ico"
     },
     "nsis": {
       "installerSidebar": "build/installerSidebar.bmp",
@@ -66,11 +66,11 @@
       "allowElevation": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Racula",
-      "artifactName": "Racula-${version}-Setup.${ext}"
+      "shortcutName": "Prometheus",
+      "artifactName": "Prometheus-${version}-Setup.${ext}"
     },
     "portable": {
-      "artifactName": "Racula-${version}-Portable.${ext}"
+      "artifactName": "Prometheus-${version}-Portable.${ext}"
     }
   },
   "dependencies": {

@@ -134,7 +134,7 @@ function updateFallback() {
     elements.fallbackEyebrow.textContent = 'Page distante'
     elements.fallbackTitle.textContent = 'Chargement de la page...'
     elements.fallbackCopy.textContent =
-      'La connexion est disponible. Racula attend le chargement complet avant d afficher le contenu.'
+      'La connexion est disponible. Prometheus attend le chargement complet avant d afficher le contenu.'
     return
   }
 
@@ -150,7 +150,7 @@ function updateFallback() {
   elements.fallbackEyebrow.textContent = 'Connexion distante'
   elements.fallbackTitle.textContent = 'Verification de la connexion...'
   elements.fallbackCopy.textContent =
-    'Racula verifie si l adresse cible repond avant d afficher la page.'
+    'Prometheus verifie si l adresse cible repond avant d afficher la page.'
 }
 
 function syncMainView() {
@@ -196,7 +196,9 @@ function handleConnectionStatus(status) {
 
   if (status.state === 'connected') {
     setBanner('')
-    if (!state.hasLoadedSuccessfully || state.loadedUrl !== state.config.targetUrl || state.pendingLoad) {
+    // Page deja affichee : ne pas la quitter au retour du reseau (elle a pu naviguer, un travail est peut-etre en cours).
+    // Un changement d'adresse passe par resetLoadedView.
+    if (!state.hasLoadedSuccessfully) {
       state.pendingLoad = false
       loadTargetIntoWebview()
     }
@@ -222,7 +224,7 @@ function loadTargetIntoWebview({ forceReload = false } = {}) {
 
   state.pendingLoad = true
 
-  if (forceReload && state.hasLoadedSuccessfully && state.loadedUrl === targetUrl) {
+  if (forceReload && state.hasLoadedSuccessfully) {
     if (typeof elements.webview.reloadIgnoringCache === 'function') {
       elements.webview.reloadIgnoringCache()
     } else {
@@ -244,8 +246,7 @@ async function refreshConnection(reason = 'manual', { reloadOnSuccess = true } =
     if (
       reloadOnSuccess &&
       status.state === 'connected' &&
-      state.hasLoadedSuccessfully &&
-      state.loadedUrl === state.config.targetUrl
+      state.hasLoadedSuccessfully
     ) {
       loadTargetIntoWebview({ forceReload: true })
     }
@@ -333,12 +334,8 @@ function wireEvents() {
   })
 
   elements.webview.addEventListener('did-start-loading', () => {
+    // Ne touche pas a l'etat du reseau : seul le processus principal le connait
     if (!state.hasLoadedSuccessfully) {
-      state.connectionStatus = {
-        ...state.connectionStatus,
-        state: 'checking',
-      }
-      updateTitlebar()
       updateFallback()
     }
   })
@@ -437,7 +434,7 @@ function handleUpdateEvent(data) {
 
 async function init() {
   if (!api) {
-    document.body.innerHTML = '<div style="padding:24px;color:#fff;background:#111">Racula doit etre lance via Electron.</div>'
+    document.body.innerHTML = '<div style="padding:24px;color:#fff;background:#111">Prometheus doit etre lance via Electron.</div>'
     return
   }
 

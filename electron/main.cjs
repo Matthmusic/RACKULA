@@ -5,10 +5,15 @@ const path = require('path')
 const http = require('http')
 const https = require('https')
 
+// L'application s'appelait Racula. Identifiant, dossier de donnees et partition gardent ce nom :
+// la mise a jour remplace l'ancienne version, et chacun garde son adresse et sa connexion.
 const APP_ID = 'com.matthmusic.racula'
+app.setPath('userData', path.join(app.getPath('appData'), 'Racula'))
 const DEFAULT_CONFIG = {
-  targetUrl: 'http://192.168.1.114:5002',
+  targetUrl: 'http://192.168.1.112/',
 }
+// Ancienne adresse par defaut, sans service : remplacee si elle a ete enregistree telle quelle
+const OLD_DEFAULT_URL = 'http://192.168.1.114:5002/'
 const REQUEST_TIMEOUT_MS = 3000
 const HEARTBEAT_INTERVAL_MS = 5000
 
@@ -57,9 +62,8 @@ function validateHttpUrl(value) {
 
 function sanitizeConfig(rawConfig) {
   try {
-    return {
-      targetUrl: validateHttpUrl(rawConfig?.targetUrl || DEFAULT_CONFIG.targetUrl),
-    }
+    const targetUrl = validateHttpUrl(rawConfig?.targetUrl || DEFAULT_CONFIG.targetUrl)
+    return { targetUrl: targetUrl === OLD_DEFAULT_URL ? DEFAULT_CONFIG.targetUrl : targetUrl }
   } catch {
     return { ...DEFAULT_CONFIG }
   }
@@ -71,7 +75,7 @@ async function loadConfigFromDisk() {
     appConfig = sanitizeConfig(JSON.parse(fileContent))
   } catch (error) {
     if (error.code !== 'ENOENT') {
-      console.warn('[Racula] Failed to load config, using defaults.', error)
+      console.warn('[Prometheus] Failed to load config, using defaults.', error)
     }
     appConfig = { ...DEFAULT_CONFIG }
   }
@@ -123,7 +127,7 @@ function probeUrl(targetUrl, timeoutMs = REQUEST_TIMEOUT_MS) {
         method: 'GET',
         timeout: timeoutMs,
         headers: {
-          'User-Agent': 'Racula/0.1.0',
+          'User-Agent': `Prometheus/${app.getVersion()}`,
           Accept: 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8',
         },
       },
@@ -245,8 +249,8 @@ function createWindow() {
     minWidth: 1080,
     minHeight: 680,
     backgroundColor: '#09111f',
-    icon: resolveAppPath('build', 'racula.ico'),
-    title: 'Racula',
+    icon: resolveAppPath('build', 'prometheus.ico'),
+    title: 'Prometheus',
     frame: false,
     titleBarStyle: 'hidden',
     webPreferences: {
